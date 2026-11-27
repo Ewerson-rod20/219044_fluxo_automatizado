@@ -1,0 +1,19 @@
+split,metric,model_a,model_b,statistic,p_value,effect_rank_biserial,direction,p_value_holm,significant_0_05
+holdout,r2,linear,knn,7.0,1.0,0.06666666666666667,A > B,1.0,False
+holdout,r2,linear,svc,2.0,0.1875,-0.7333333333333333,A < B,0.5625,False
+holdout,r2,linear,random_forest,0.0,0.0625,1.0,A > B,0.375,False
+holdout,r2,knn,svc,0.0,0.0625,-1.0,A < B,0.375,False
+holdout,r2,knn,random_forest,4.0,0.4375,0.4666666666666667,A > B,0.875,False
+holdout,r2,svc,random_forest,0.0,0.0625,1.0,A > B,0.375,False
+holdout,rmse,linear,knn,6.0,0.8125,-0.2,A < B,0.8125,False
+holdout,rmse,linear,svc,1.0,0.125,0.8666666666666667,A > B,0.375,False
+holdout,rmse,linear,random_forest,0.0,0.0625,-1.0,A < B,0.375,False
+holdout,rmse,knn,svc,0.0,0.0625,1.0,A > B,0.375,False
+holdout,rmse,knn,random_forest,3.0,0.3125,-0.6,A < B,0.625,False
+holdout,rmse,svc,random_forest,0.0,0.0625,-1.0,A < B,0.375,False
+holdout,mape_percent,linear,knn,7.0,1.0,0.06666666666666667,A > B,1.0,False
+holdout,mape_percent,linear,svc,0.0,0.0625,1.0,A > B,0.375,False
+holdout,mape_percent,linear,random_forest,1.0,0.125,-0.8666666666666667,A < B,0.375,False
+holdout,mape_percent,knn,svc,0.0,0.0625,1.0,A > B,0.375,False
+holdout,mape_percent,knn,random_forest,2.0,0.1875,-0.7333333333333333,A < B,0.375,False
+holdout,mape_percent,svc,random_forest,0.0,0.0625,-1.0,A < B,0.375,False

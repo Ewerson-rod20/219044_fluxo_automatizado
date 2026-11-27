@@ -1,0 +1,4 @@
+split,metric,test,statistic,p_value,significant_0_05,n_repetitions
+holdout,r2,Friedman,10.679999999999993,0.0135882729582177,True,5
+holdout,rmse,Friedman,10.679999999999993,0.0135882729582177,True,5
+holdout,mape_percent,Friedman,10.679999999999993,0.0135882729582177,True,5
