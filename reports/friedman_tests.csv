@@ -1,4 +1,5 @@
-split,metric,test,statistic,p_value,significant_0_05,n_repetitions
-holdout,r2,Friedman,10.679999999999993,0.0135882729582177,True,5
-holdout,rmse,Friedman,10.679999999999993,0.0135882729582177,True,5
-holdout,mape_percent,Friedman,10.679999999999993,0.0135882729582177,True,5
+metric,statistic,p_value,n_repetitions,significant
+balanced_accuracy,14.039999999999992,0.0028512084304522568,5,True
+f1,12.11999999999999,0.00698319445326556,5,True
+roc_auc,12.11999999999999,0.00698319445326556,5,True
+average_precision,13.560000000000002,0.0035695719978437583,5,True

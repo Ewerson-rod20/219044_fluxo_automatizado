@@ -1,0 +1,11 @@
+# Dados clínicos e arquivos brutos locais — não versionar
+data/data.csv
+data/selected/
+data/ucs_data.csv
+
+# Artefatos Python temporários
+__pycache__/
+*.py[cod]
+
+# Arquivos locais de execução
+.env

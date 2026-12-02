@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-"""Gera um relatório de desempenho de modelos a partir de model_results.json.
-
-O relatório é voltado para uso em artigo: inclui metodologia, tabelas,
-figuras, comparação estatística pareada e um índice composto de desempenho.
-"""
+"""Gera relatório Markdown profissional a partir de model_results.json de classificação."""
 
 from __future__ import annotations
 
 import argparse
 import json
-import math
-import platform
 from datetime import datetime, timezone
 from itertools import combinations
 from pathlib import Path
@@ -22,362 +16,259 @@ import pandas as pd
 import seaborn as sns
 from scipy.stats import friedmanchisquare, wilcoxon
 
-
-MODEL_LABELS = {
-    "linear": "Regressão Linear",
-    "knn": "KNN",
-    "svc": "SVR",
-    "random_forest": "Random Forest",
-}
+MODEL_LABELS = {"linear": "Regressão Logística", "knn": "KNN", "svc": "SVC", "random_forest": "Random Forest"}
 MODEL_ORDER = ["linear", "knn", "svc", "random_forest"]
-METRIC_LABELS = {
-    "r2": "R²",
-    "rmse": "RMSE",
-    "mape_percent": "MAPE (%)",
-}
-METRIC_DIRECTIONS = {"r2": "max", "rmse": "min", "mape_percent": "min"}
+REPORT_METRICS = ["accuracy", "balanced_accuracy", "precision", "recall", "f1", "roc_auc", "average_precision"]
+COMPOSITE_METRICS = ["balanced_accuracy", "f1", "roc_auc", "average_precision"]
+METRIC_LABELS = {"accuracy": "Accuracy", "balanced_accuracy": "Balanced accuracy", "precision": "Precisão", "recall": "Recall", "f1": "F1", "roc_auc": "ROC-AUC", "average_precision": "PR-AUC"}
 
 
-def load_results(path: Path) -> dict[str, Any]:
-    with path.open(encoding="utf-8") as handle:
-        return json.load(handle)
+def load(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def extract_frames(results: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    rows = []
-    prediction_rows = []
-    for repetition in results["repetitions"]:
-        rep_id = repetition["repetition"]
-        seed = repetition["seed"]
-        for model, data in repetition["models"].items():
-            cv_summary = data["cv_5_fold"]["summary"]
-            holdout = data["holdout_test"]
-            row = {"repetition": rep_id, "seed": seed, "model": model}
-            for metric in METRIC_LABELS:
-                row[f"cv_{metric}"] = cv_summary[metric]["mean"]
-                row[f"holdout_{metric}"] = holdout["metrics"][metric]
+def extract(results: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    rows, prediction_rows = [], []
+    for rep in results["repetitions"]:
+        for model, data in rep["models"].items():
+            row = {"repetition": rep["repetition"], "seed": rep["seed"], "model": model}
+            for metric in REPORT_METRICS:
+                row[f"cv_{metric}"] = data["cv_5_fold"]["summary"][metric]["mean"]
+                row[f"holdout_{metric}"] = data["holdout_test"]["metrics"][metric]
             rows.append(row)
-            for actual, predicted in zip(holdout["actual"], holdout["predictions"]):
-                prediction_rows.append({
-                    "repetition": rep_id,
-                    "seed": seed,
-                    "model": model,
-                    "actual": actual,
-                    "predicted": predicted,
-                })
+            holdout = data["holdout_test"]
+            for actual, predicted, score in zip(holdout["actual"], holdout["predictions"], holdout["positive_scores"]):
+                prediction_rows.append({"repetition": rep["repetition"], "model": model, "actual": actual, "predicted": predicted, "score": score})
     detail = pd.DataFrame(rows)
     predictions = pd.DataFrame(prediction_rows)
     summary_rows = []
     for model in MODEL_ORDER:
         subset = detail[detail.model == model]
         row = {"model": model}
-        for split in ("cv", "holdout"):
-            for metric in METRIC_LABELS:
+        for split in ["cv", "holdout"]:
+            for metric in REPORT_METRICS:
                 values = subset[f"{split}_{metric}"]
                 row[f"{split}_{metric}_mean"] = values.mean()
                 row[f"{split}_{metric}_std"] = values.std(ddof=1)
         summary_rows.append(row)
-    summary = pd.DataFrame(summary_rows)
-    return detail, summary, predictions
+    return detail, pd.DataFrame(summary_rows), predictions
 
 
-def holm_adjust(p_values: list[float]) -> list[float]:
-    """Ajuste de Holm-Bonferroni para uma família de testes."""
-    order = np.argsort(p_values)
-    adjusted = np.empty(len(p_values), dtype=float)
+def holm(pvalues: list[float]) -> list[float]:
+    order = np.argsort(pvalues)
+    out = np.empty(len(pvalues))
     running = 0.0
     for rank, index in enumerate(order):
-        value = min(1.0, (len(p_values) - rank) * p_values[index])
-        running = max(running, value)
-        adjusted[index] = running
-    return adjusted.tolist()
+        running = max(running, min(1.0, (len(pvalues) - rank) * pvalues[index]))
+        out[index] = running
+    return out.tolist()
 
 
 def rank_biserial(x: np.ndarray, y: np.ndarray) -> float:
-    differences = np.asarray(x) - np.asarray(y)
-    nonzero = differences[differences != 0]
-    if len(nonzero) == 0:
+    d = x - y
+    d = d[d != 0]
+    if len(d) == 0:
         return 0.0
-    ranks = pd.Series(np.abs(nonzero)).rank(method="average").to_numpy()
-    w_plus = ranks[nonzero > 0].sum()
-    w_minus = ranks[nonzero < 0].sum()
-    denominator = len(nonzero) * (len(nonzero) + 1) / 2
-    return float((w_plus - w_minus) / denominator) if denominator else 0.0
+    ranks = pd.Series(np.abs(d)).rank(method="average").to_numpy()
+    denom = len(d) * (len(d) + 1) / 2
+    return float((ranks[d > 0].sum() - ranks[d < 0].sum()) / denom)
 
 
-def statistical_tests(detail: pd.DataFrame, split: str = "holdout") -> tuple[pd.DataFrame, pd.DataFrame]:
-    omnibus_rows = []
-    pairwise_rows = []
-    for metric in METRIC_LABELS:
-        values = [detail[detail.model == model][f"{split}_{metric}"].to_numpy() for model in MODEL_ORDER]
-        statistic, p_value = friedmanchisquare(*values)
-        omnibus_rows.append({
-            "split": split,
-            "metric": metric,
-            "test": "Friedman",
-            "statistic": float(statistic),
-            "p_value": float(p_value),
-            "significant_0_05": bool(p_value < 0.05),
-            "n_repetitions": len(values[0]),
-        })
-        raw_p = []
-        pair_info = []
+def tests(detail: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    global_rows, pair_rows = [], []
+    for metric in COMPOSITE_METRICS:
+        arrays = [detail[detail.model == model][f"holdout_{metric}"].to_numpy() for model in MODEL_ORDER]
+        statistic, p = friedmanchisquare(*arrays)
+        global_rows.append({"metric": metric, "statistic": float(statistic), "p_value": float(p), "n_repetitions": len(arrays[0]), "significant": bool(p < 0.05)})
+        raw, items = [], []
         for model_a, model_b in combinations(MODEL_ORDER, 2):
-            x = detail[detail.model == model_a][f"{split}_{metric}"].to_numpy()
-            y = detail[detail.model == model_b][f"{split}_{metric}"].to_numpy()
+            x = detail[detail.model == model_a][f"holdout_{metric}"].to_numpy()
+            y = detail[detail.model == model_b][f"holdout_{metric}"].to_numpy()
             try:
-                test = wilcoxon(x, y, alternative="two-sided", method="auto")
-                statistic, p_value = float(test.statistic), float(test.pvalue)
+                result = wilcoxon(x, y, alternative="two-sided", method="auto")
+                stat, pvalue = float(result.statistic), float(result.pvalue)
             except ValueError:
-                statistic, p_value = 0.0, 1.0
-            pair_info.append({
-                "split": split,
-                "metric": metric,
-                "model_a": model_a,
-                "model_b": model_b,
-                "statistic": statistic,
-                "p_value": p_value,
-                "effect_rank_biserial": rank_biserial(x, y),
-                "direction": "A > B" if np.mean(x) > np.mean(y) else "A < B",
-            })
-            raw_p.append(p_value)
-        for item, adjusted in zip(pair_info, holm_adjust(raw_p)):
-            item["p_value_holm"] = adjusted
-            item["significant_0_05"] = bool(adjusted < 0.05)
-            pairwise_rows.append(item)
-    return pd.DataFrame(omnibus_rows), pd.DataFrame(pairwise_rows)
+                stat, pvalue = 0.0, 1.0
+            raw.append(pvalue)
+            items.append({"metric": metric, "model_a": model_a, "model_b": model_b, "statistic": stat, "p_value": pvalue, "effect": rank_biserial(x, y)})
+        for item, adjusted in zip(items, holm(raw)):
+            item["p_holm"] = adjusted
+            item["significant"] = bool(adjusted < 0.05)
+            pair_rows.append(item)
+    return pd.DataFrame(global_rows), pd.DataFrame(pair_rows)
 
 
-def composite_index(detail: pd.DataFrame, split: str = "holdout") -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Calcula o índice 0-100 por repetição, normalizando cada métrica entre modelos."""
+def composite(detail: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     rows = []
     for repetition in sorted(detail.repetition.unique()):
         block = detail[detail.repetition == repetition].copy()
-        components = {}
-        for metric, direction in METRIC_DIRECTIONS.items():
-            column = f"{split}_{metric}"
-            values = block[column].to_numpy(dtype=float)
+        scores = {}
+        for metric in COMPOSITE_METRICS:
+            values = block[f"holdout_{metric}"].to_numpy(float)
             low, high = values.min(), values.max()
-            if math.isclose(low, high):
-                score = np.full(len(values), 100.0)
-            elif direction == "max":
-                score = (values - low) / (high - low) * 100
-            else:
-                score = (high - values) / (high - low) * 100
-            components[metric] = score
+            scores[metric] = np.full(len(values), 100.0) if high == low else (values - low) / (high - low) * 100
         for index, model in enumerate(block.model):
-            rows.append({
-                "repetition": repetition,
-                "model": model,
-                "r2_score": components["r2"][index],
-                "rmse_score": components["rmse"][index],
-                "mape_score": components["mape_percent"][index],
-                "composite_score": np.mean([components["r2"][index], components["rmse"][index], components["mape_percent"][index]]),
-            })
-    scores = pd.DataFrame(rows)
-    summary = scores.groupby("model", as_index=False).agg(
-        composite_mean=("composite_score", "mean"),
-        composite_std=("composite_score", "std"),
-        r2_component_mean=("r2_score", "mean"),
-        rmse_component_mean=("rmse_score", "mean"),
-        mape_component_mean=("mape_score", "mean"),
-    ).sort_values("composite_mean", ascending=False)
-    return scores, summary
+            rows.append({"repetition": repetition, "model": model, **{f"{metric}_score": scores[metric][index] for metric in COMPOSITE_METRICS}, "composite_score": np.mean([scores[m][index] for m in COMPOSITE_METRICS])})
+    values = pd.DataFrame(rows)
+    summary = values.groupby("model", as_index=False).agg(composite_mean=("composite_score", "mean"), composite_std=("composite_score", "std"), **{f"{m}_mean": (f"{m}_score", "mean") for m in COMPOSITE_METRICS}).sort_values("composite_mean", ascending=False)
+    return values, summary
 
 
-def fmt(value: float, digits: int = 3) -> str:
-    return "—" if pd.isna(value) else f"{value:.{digits}f}"
-
-
-def summary_table(summary: pd.DataFrame) -> str:
-    rows = []
-    for _, row in summary.iterrows():
-        rows.append({
-            "Modelo": MODEL_LABELS[row.model],
-            "CV R²": f"{fmt(row.cv_r2_mean)} ± {fmt(row.cv_r2_std)}",
-            "CV RMSE": f"{fmt(row.cv_rmse_mean)} ± {fmt(row.cv_rmse_std)}",
-            "CV MAPE (%)": f"{fmt(row.cv_mape_percent_mean, 2)} ± {fmt(row.cv_mape_percent_std, 2)}",
-            "Holdout R²": f"{fmt(row.holdout_r2_mean)} ± {fmt(row.holdout_r2_std)}",
-            "Holdout RMSE": f"{fmt(row.holdout_rmse_mean)} ± {fmt(row.holdout_rmse_std)}",
-            "Holdout MAPE (%)": f"{fmt(row.holdout_mape_percent_mean, 2)} ± {fmt(row.holdout_mape_percent_std, 2)}",
-        })
-    return pd.DataFrame(rows).to_markdown(index=False)
-
-
-def make_figures(detail: pd.DataFrame, predictions: pd.DataFrame, scores: pd.DataFrame, figure_dir: Path) -> list[str]:
-    figure_dir.mkdir(parents=True, exist_ok=True)
-    sns.set_theme(style="whitegrid", context="talk", font_scale=0.82)
-    palette = {model: color for model, color in zip(MODEL_ORDER, ["#1f4e79", "#d97706", "#2a9d8f", "#8b1e3f"])}
-
-    fig, axes = plt.subplots(1, 3, figsize=(17, 5.4), constrained_layout=True)
-    for ax, metric in zip(axes, METRIC_LABELS):
-        column = f"holdout_{metric}"
-        sns.barplot(data=detail, x="model", y=column, hue="model", order=MODEL_ORDER, hue_order=MODEL_ORDER, estimator="mean", errorbar="sd", palette=palette, legend=False, ax=ax)
+def figure_paths(detail: pd.DataFrame, predictions: pd.DataFrame, scores: pd.DataFrame, directory: Path) -> list[str]:
+    directory.mkdir(parents=True, exist_ok=True)
+    sns.set_theme(style="whitegrid", context="talk", font_scale=0.8)
+    palette = dict(zip(MODEL_ORDER, ["#1f4e79", "#d97706", "#2a9d8f", "#8b1e3f"]))
+    fig, axes = plt.subplots(1, 4, figsize=(19, 5.4), constrained_layout=True)
+    for ax, metric in zip(axes, ["balanced_accuracy", "f1", "roc_auc", "average_precision"]):
+        sns.barplot(data=detail, x="model", y=f"holdout_{metric}", hue="model", hue_order=MODEL_ORDER, order=MODEL_ORDER, palette=palette, errorbar="sd", legend=False, ax=ax)
         ax.set_title(METRIC_LABELS[metric], fontweight="bold")
         ax.set_xlabel("")
-        ax.set_ylabel("Valor médio ± DP")
-        ax.set_xticks(range(len(MODEL_ORDER)), [MODEL_LABELS[m].replace("Regressão ", "") for m in MODEL_ORDER], rotation=25, ha="right")
-    fig.suptitle("Desempenho no conjunto holdout", fontweight="bold", y=1.04)
-    fig.savefig(figure_dir / "fig1_holdout_comparison.png", dpi=300, bbox_inches="tight")
+        ax.set_ylabel("Média ± DP")
+        ax.set_xticks(range(4), [MODEL_LABELS[m].replace("Regressão ", "") for m in MODEL_ORDER], rotation=28, ha="right")
+    fig.suptitle("Desempenho de classificação no conjunto holdout", fontweight="bold", y=1.04)
+    fig.savefig(directory / "fig1_classification_comparison.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(11, 6.5))
-    sns.boxplot(data=scores, x="model", y="composite_score", hue="model", order=MODEL_ORDER, hue_order=MODEL_ORDER, palette=palette, legend=False, ax=ax, width=0.55)
+    sns.boxplot(data=scores, x="model", y="composite_score", hue="model", hue_order=MODEL_ORDER, order=MODEL_ORDER, palette=palette, legend=False, ax=ax, width=0.55)
     sns.stripplot(data=scores, x="model", y="composite_score", order=MODEL_ORDER, color="#222222", size=6, jitter=0.12, ax=ax)
-    ax.set_title("Distribuição do índice composto por repetição", fontweight="bold")
+    ax.set_title("Índice composto por repetição", fontweight="bold")
     ax.set_xlabel("")
     ax.set_ylabel("Índice composto (0–100)")
-    ax.set_xticks(range(len(MODEL_ORDER)), [MODEL_LABELS[m] for m in MODEL_ORDER], rotation=20, ha="right")
-    fig.savefig(figure_dir / "fig2_composite_index.png", dpi=300, bbox_inches="tight")
+    ax.set_xticks(range(4), [MODEL_LABELS[m] for m in MODEL_ORDER], rotation=20, ha="right")
+    fig.savefig(directory / "fig2_composite_index.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
-    fig, axes = plt.subplots(2, 2, figsize=(12, 11), constrained_layout=True)
+    fig, axes = plt.subplots(2, 2, figsize=(10, 9), constrained_layout=True)
     for ax, model in zip(axes.flat, MODEL_ORDER):
         subset = predictions[predictions.model == model]
-        sns.scatterplot(data=subset, x="actual", y="predicted", hue="repetition", palette="viridis", s=45, alpha=0.78, ax=ax, legend=False)
-        limits = [min(subset.actual.min(), subset.predicted.min()), max(subset.actual.max(), subset.predicted.max())]
-        ax.plot(limits, limits, linestyle="--", color="#333333", linewidth=1.2)
+        matrix = pd.crosstab(subset.actual, subset.predicted).reindex(index=[0, 1], columns=[0, 1], fill_value=0)
+        sns.heatmap(matrix, annot=True, fmt="d", cmap="Blues", cbar=False, ax=ax)
         ax.set_title(MODEL_LABELS[model], fontweight="bold")
-        ax.set_xlabel("Valor observado (UCS)")
-        ax.set_ylabel("Valor predito (UCS)")
-    fig.suptitle("Valores observados versus preditos no holdout", fontweight="bold", y=1.02)
-    fig.savefig(figure_dir / "fig3_observed_vs_predicted.png", dpi=300, bbox_inches="tight")
+        ax.set_xlabel("Predito")
+        ax.set_ylabel("Real")
+    fig.suptitle("Matrizes de confusão agregadas nos holdouts", fontweight="bold", y=1.02)
+    fig.savefig(directory / "fig3_confusion_matrices.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
-    return ["figures/fig1_holdout_comparison.png", "figures/fig2_composite_index.png", "figures/fig3_observed_vs_predicted.png"]
+    return ["figures/fig1_classification_comparison.png", "figures/fig2_composite_index.png", "figures/fig3_confusion_matrices.png"]
 
 
-def tests_table(frame: pd.DataFrame, pairwise: bool = False) -> str:
-    if frame.empty:
-        return "Nenhum teste disponível."
-    display = frame.copy()
-    display["metric"] = display["metric"].map(METRIC_LABELS)
-    if pairwise:
-        display["model_a"] = display["model_a"].map(MODEL_LABELS)
-        display["model_b"] = display["model_b"].map(MODEL_LABELS)
-        display = display.rename(columns={"model_a": "Modelo A", "model_b": "Modelo B", "statistic": "W", "p_value": "p bruto", "p_value_holm": "p Holm", "effect_rank_biserial": "r bisserial", "significant_0_05": "Sig. (α=0,05)"})
-        display = display[["metric", "Modelo A", "Modelo B", "W", "p bruto", "p Holm", "r bisserial", "Sig. (α=0,05)"]]
-    else:
-        display = display.rename(columns={"metric": "Métrica", "statistic": "χ² de Friedman", "p_value": "p-valor", "significant_0_05": "Sig. (α=0,05)", "n_repetitions": "n"})
-        display = display[["Métrica", "χ² de Friedman", "p-valor", "n", "Sig. (α=0,05)"]]
-    return display.to_markdown(index=False, floatfmt=".4f")
+def f(value: float, digits: int = 3) -> str:
+    return "—" if pd.isna(value) else f"{value:.{digits}f}"
 
 
 def create_report(results: dict[str, Any], input_path: Path, output_path: Path) -> None:
-    detail, summary, predictions = extract_frames(results)
-    omnibus, pairwise = statistical_tests(detail, split="holdout")
-    scores, composite = composite_index(detail, split="holdout")
-    figure_paths = make_figures(detail, predictions, scores, output_path.parent / "figures")
-    best_model = composite.iloc[0].model
+    detail, summary, predictions = extract(results)
+    global_tests, pair_tests = tests(detail)
+    score_values, score_summary = composite(detail)
+    figures = figure_paths(detail, predictions, score_values, output_path.parent / "figures")
     meta = results["metadata"]
-    significance_count = int(pairwise["significant_0_05"].sum())
+    winner = score_summary.iloc[0].model
+    table_rows = []
+    for _, row in summary.iterrows():
+        table_rows.append({"Modelo": MODEL_LABELS[row.model], "CV F1": f"{f(row.cv_f1_mean)} ± {f(row.cv_f1_std)}", "CV ROC-AUC": f"{f(row.cv_roc_auc_mean)} ± {f(row.cv_roc_auc_std)}", "CV PR-AUC": f"{f(row.cv_average_precision_mean)} ± {f(row.cv_average_precision_std)}", "Holdout F1": f"{f(row.holdout_f1_mean)} ± {f(row.holdout_f1_std)}", "Holdout ROC-AUC": f"{f(row.holdout_roc_auc_mean)} ± {f(row.holdout_roc_auc_std)}", "Holdout PR-AUC": f"{f(row.holdout_average_precision_mean)} ± {f(row.holdout_average_precision_std)}"})
+    score_table = score_summary.rename(columns={"model": "Modelo", "composite_mean": "Índice médio", "composite_std": "DP", "balanced_accuracy_mean": "Balanced accuracy", "f1_mean": "F1", "roc_auc_mean": "ROC-AUC", "average_precision_mean": "PR-AUC"}).copy()
+    score_table["Modelo"] = score_table["Modelo"].map(MODEL_LABELS)
+    score_table = score_table[["Modelo", "Índice médio", "DP", "Balanced accuracy", "F1", "ROC-AUC", "PR-AUC"]]
+    gt = global_tests.copy(); gt["metric"] = gt.metric.map(METRIC_LABELS); gt = gt.rename(columns={"metric": "Métrica", "statistic": "χ² Friedman", "p_value": "p-valor", "n_repetitions": "n", "significant": "Sig. (α=0,05)"})[["Métrica", "χ² Friedman", "p-valor", "n", "Sig. (α=0,05)"]]
+    pt = pair_tests.copy(); pt["metric"] = pt.metric.map(METRIC_LABELS); pt["model_a"] = pt.model_a.map(MODEL_LABELS); pt["model_b"] = pt.model_b.map(MODEL_LABELS); pt = pt.rename(columns={"metric": "Métrica", "model_a": "Modelo A", "model_b": "Modelo B", "statistic": "W", "p_value": "p bruto", "p_holm": "p Holm", "effect": "r bisserial", "significant": "Sig. (α=0,05)"})[["Métrica", "Modelo A", "Modelo B", "W", "p bruto", "p Holm", "r bisserial", "Sig. (α=0,05)"]]
+    report = f"""# Relatório de desempenho — classificação de fibrilação atrial
 
-    composite_display = composite.rename(columns={
-        "model": "Modelo", "composite_mean": "Índice composto médio", "composite_std": "DP",
-        "r2_component_mean": "Componente R²", "rmse_component_mean": "Componente RMSE", "mape_component_mean": "Componente MAPE",
-    }).copy()
-    composite_display["Modelo"] = composite_display["Modelo"].map(MODEL_LABELS)
-    composite_display = composite_display[["Modelo", "Índice composto médio", "DP", "Componente R²", "Componente RMSE", "Componente MAPE"]]
+## Resumo executivo
 
-    report = f"""# Relatório de desempenho preditivo dos modelos de regressão
+Este relatório avalia quatro classificadores para distinguir **PAF (fibrilação atrial paroxística)** de **NAF (ausência de fibrilação atrial)** no dataset [10,000 RR Interval Data](https://doi.org/10.6084/m9.figshare.28000112.v2). O arquivo original contém sequências de intervalos RR de gravações Holter de 24 horas. Para evitar vazamento entre batimentos correlacionados, a unidade analítica foi definida como uma gravação: cada arquivo foi resumido por estatísticas RR e dividido entre treino e teste como uma observação única.
 
-## Resumo
+Foram utilizados cinco ciclos com sementes distintas ({', '.join(map(str, meta['seeds']))}), holdout estratificado de 20% e validação cruzada `StratifiedKFold` de cinco folds. O melhor índice composto médio foi do modelo **{MODEL_LABELS[winner]}**. A métrica composta dá peso igual a balanced accuracy, F1, ROC-AUC e PR-AUC; como as classes são desbalanceadas (9.500 NAF e 500 PAF), PR-AUC e recall da classe PAF devem receber atenção especial.
 
-Este relatório apresenta uma comparação reprodutível de quatro modelos para predição de **{meta['target']}**, a partir do arquivo `{meta['data_path']}`. O experimento utilizou {meta['n_repetitions']} repetições com sementes distintas ({', '.join(map(str, meta['seeds']))}), divisão holdout de 20% e validação cruzada em 5 folds embaralhados no conjunto de treinamento. Como o alvo é contínuo, o modelo originalmente denominado SVC foi operacionalizado como **SVR**, a variante de regressão do SVM.
+## 1. Dados e preparação
 
-O melhor desempenho médio no holdout segundo o índice composto foi do modelo **{MODEL_LABELS[best_model]}**. Esse índice combina, com pesos iguais, R², RMSE e MAPE após normalização relativa entre os modelos em cada repetição. O índice é uma medida comparativa — não substitui a interpretação das métricas originais.
+- **Dataset:** {meta['dataset_name']}
+- **Fonte:** [Figshare](https://figshare.com/articles/dataset/RR_Interval_Data_9500NAF_500PAF_/28000112)
+- **DOI:** [10.6084/m9.figshare.28000112.v2](https://doi.org/10.6084/m9.figshare.28000112.v2)
+- **Registros analíticos:** {meta['complete_rows']}
+- **Classes:** NAF = 0 ({meta['class_distribution']['0']}), PAF = 1 ({meta['class_distribution']['1']})
+- **Variáveis de entrada:** {', '.join(f'`{x}`' for x in meta['features'])}
+- **Alvo:** `{meta['target']}`
+- **Pré-processamento:** remoção do identificador `record_id`, agregação de sequências RR e exclusão de valores ausentes/inválidos
 
-## 1. Dados e desenho experimental
+A tabela derivada contém estatísticas de posição e dispersão (`mean`, `std`, quartis, mínimo e máximo), contagem de intervalos válidos e frações de intervalos válidos/ruidosos. O rótulo foi preservado no nível da gravação, evitando que a divisão aleatória separe linhas do mesmo Holter em partições diferentes.
 
-- **Fonte dos resultados:** `{input_path}`
-- **Tarefa:** regressão supervisionada
-- **Variável resposta:** `{meta['target']}`
-- **Preditores:** {', '.join(f'`{x}`' for x in meta['features'])}
-- **Validação:** KFold com 5 folds, embaralhamento ativado e 5 repetições independentes
-- **Avaliação externa:** conjunto holdout de 20% em cada repetição
-- **Métricas:** R² (maior é melhor), RMSE e MAPE (menores são melhores)
-- **Nível de significância:** α = 0,05
+## 2. Modelos e protocolo
 
-Os testes inferenciais foram calculados sobre os cinco resultados holdout pareados por semente. Essa escolha evita inflar artificialmente o tamanho amostral tratando os folds internos como observações independentes. Devido ao número reduzido de repetições, os p-valores devem ser interpretados como evidência exploratória, acompanhados dos tamanhos de efeito.
+O modelo linear solicitado foi operacionalizado como **Regressão Logística**; KNN, SVC e Random Forest foram implementados como classificadores. Foram usadas ponderações de classe quando suportadas para reduzir o impacto do desbalanceamento. As métricas reportadas são accuracy, balanced accuracy, precisão, recall, F1, ROC-AUC e PR-AUC (average precision). Valores maiores são melhores em todas elas.
 
-## 2. Desempenho quantitativo
+## 3. Resultados comparativos
 
-A Tabela 1 apresenta média ± desvio-padrão entre as cinco repetições. As métricas de CV representam a média dos cinco folds dentro de cada repetição; as métricas holdout representam a avaliação no conjunto não utilizado no ajuste final daquela repetição.
+**Tabela 1 — Média ± desvio-padrão entre as cinco repetições.**
 
-**Tabela 1 — Desempenho dos modelos (média ± DP).**
+{pd.DataFrame(table_rows).to_markdown(index=False)}
 
-{summary_table(summary)}
+![Figura 1 — Comparação das métricas de classificação.]({figures[0]})
 
-![Figura 1 — Comparação das métricas no holdout.]({figure_paths[0]})
+*Figura 1 — Desempenho médio e desvio-padrão nos conjuntos holdout. A PR-AUC é especialmente informativa para a classe PAF minoritária.*
 
-*Figura 1 — Médias e desvios-padrão das métricas no holdout. Para R², valores maiores indicam melhor desempenho; para RMSE e MAPE, valores menores são preferíveis.*
+## 4. Índice composto de performance
 
-## 3. Índice composto de performance
+O índice foi calculado em cada repetição por normalização min–max entre os quatro modelos, sempre com orientação crescente, e depois pela média simples de quatro componentes: balanced accuracy, F1, ROC-AUC e PR-AUC. A escala 0–100 é relativa aos modelos comparados e não representa uma probabilidade de acerto.
 
-Para permitir uma ordenação única, cada métrica holdout foi convertida em uma pontuação de 0 a 100 dentro de cada repetição. Para R² foi usada normalização crescente; para RMSE e MAPE, normalização decrescente. O índice final é a média simples das três pontuações, com pesos de 1/3 para cada métrica.
+**Tabela 2 — Índice composto e componentes médios.**
 
-**Tabela 2 — Índice composto de desempenho.**
+{score_table.to_markdown(index=False, floatfmt='.2f')}
 
-{composite_display.to_markdown(index=False, floatfmt='.2f')}
+![Figura 2 — Distribuição do índice composto.]({figures[1]})
 
-![Figura 2 — Distribuição do índice composto.]({figure_paths[1]})
+*Figura 2 — Distribuição do índice composto nas cinco repetições; pontos pretos representam ciclos individuais.*
 
-*Figura 2 — Distribuição do índice composto nas cinco repetições. Os pontos representam as repetições individuais.*
+## 5. Testes estatísticos
 
-## 4. Comparação estatística
+Os cinco holdouts foram tratados como blocos pareados por semente. O teste global de Friedman foi aplicado às quatro métricas do índice. Comparações par a par usaram Wilcoxon pareado, com ajuste de Holm para múltiplas comparações. Pelo baixo número de repetições, os resultados são exploratórios e devem ser lidos junto com os tamanhos de efeito.
 
-### 4.1 Teste global de Friedman
+**Tabela 3 — Testes globais de Friedman.**
 
-O teste de Friedman foi aplicado separadamente para R², RMSE e MAPE, considerando os modelos como tratamentos relacionados e as repetições como blocos. A hipótese nula é de que os modelos possuem o mesmo desempenho mediano.
+{gt.to_markdown(index=False, floatfmt='.4f')}
 
-{tests_table(omnibus)}
+**Tabela 4 — Wilcoxon pareado com correção de Holm.**
 
-### 4.2 Comparações par a par
+{pt.to_markdown(index=False, floatfmt='.4f')}
 
-Após o teste global, foram realizadas comparações pareadas de Wilcoxon entre todos os pares de modelos. Os p-valores foram ajustados pelo procedimento de Holm dentro de cada métrica. O tamanho de efeito reportado é o rank-biserial, em que valores positivos favorecem o Modelo A conforme a diferença `A − B` da métrica; a interpretação deve considerar a direção desejável de cada métrica.
+## 6. Matrizes de confusão
 
-{tests_table(pairwise, pairwise=True)}
+![Figura 3 — Matrizes de confusão agregadas.]({figures[2]})
 
-Foram identificadas **{significance_count} comparações pareadas significativas** após a correção de Holm, considerando α = 0,05. Resultados não significativos não demonstram equivalência; indicam apenas que a evidência disponível não foi suficiente para rejeitar a hipótese nula nas cinco repetições.
+*Figura 3 — Contagens agregadas dos cinco conjuntos holdout. A classe positiva é PAF (1).* 
 
-## 5. Valores observados e preditos
+## 7. Interpretação e limitações
 
-![Figura 3 — Valores observados versus preditos.]({figure_paths[2]})
+O desempenho deve ser interpretado com cautela. O dataset apresenta forte desbalanceamento entre NAF e PAF, possíveis artefatos (`label = -1` no arquivo bruto), dependência temporal e múltiplos intervalos provenientes da mesma gravação. A agregação por gravação reduz o risco de leakage, mas também comprime a dinâmica do sinal e pode limitar a capacidade de detectar episódios curtos de PAF.
 
-*Figura 3 — Relação entre valores observados e preditos no holdout. A linha tracejada representa a concordância perfeita (`y = x`). As cores indicam a repetição experimental.*
+A origem clínica, a instituição de coleta e a população do estudo podem limitar a validade externa. A licença e o artigo associado devem ser consultados antes de qualquer redistribuição ou uso comercial. O download público não deve ser interpretado como autorização irrestrita para dados derivados ou aplicações clínicas. Nenhum resultado deste relatório deve ser usado como diagnóstico médico.
 
-## 6. Discussão
+## 8. Reprodutibilidade
 
-O índice composto favoreceu **{MODEL_LABELS[best_model]}**, mas a escolha do modelo deve considerar também a métrica associada ao objetivo científico. R² quantifica a proporção de variância explicada, RMSE penaliza mais fortemente erros absolutos grandes e MAPE expressa o erro relativo médio em percentual. Portanto, modelos com índices compostos próximos podem ter perfis de erro distintos.
+O preparador é `prepare_rr_dataset.py`; o leitor é `src/read_data.py`; a avaliação é `run_models.py`; e este documento é gerado por `generate_report.py`. O JSON completo está em `results/model_results.json`. Ambiente: Python `{meta['python']}`, NumPy `{meta['numpy']}`, scikit-learn `{meta['scikit_learn']}`. Resultados produzidos em `{meta['generated_at_utc']}`.
 
-Os testes estatísticos foram conduzidos em amostras pequenas (`n = {meta['n_repetitions']}` repetições). Recomenda-se ampliar o número de repetições, definir previamente a métrica primária e, se possível, utilizar validação externa adicional antes de uma conclusão confirmatória. A comparação também deve ser refeita caso sejam alterados o pré-processamento, os hiperparâmetros ou a composição do conjunto de dados.
+## Referências
 
-## 7. Reprodutibilidade
+1. [Dataset Figshare — 10,000 RR Interval Data](https://doi.org/10.6084/m9.figshare.28000112.v2).
+2. [Zhang et al. (2025), Clinician-artificial intelligence collaboration](https://doi.org/10.1016/j.medj.2025.100668).
+3. [Registro/API do dataset](https://api.figshare.com/v2/articles/28000112).
 
-O relatório foi gerado automaticamente por `generate_report.py` a partir do JSON de resultados. Ambiente registrado no experimento: Python `{meta.get('python', 'não informado')}`, NumPy `{meta.get('numpy', 'não informado')}` e scikit-learn `{meta.get('scikit_learn', 'não informado')}`. Data de geração dos resultados: `{meta.get('generated_at_utc', 'não informado')}`.
-
----
-
-*Relatório gerado em {datetime.now(timezone.utc).isoformat()} — documento preparado para análise técnica e incorporação em manuscrito científico.*
+*Relatório gerado em {datetime.now(timezone.utc).isoformat()}.*
 """
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(report, encoding="utf-8")
-    composite.to_csv(output_path.parent / "composite_scores_by_repetition.csv", index=False)
-    omnibus.to_csv(output_path.parent / "friedman_tests.csv", index=False)
-    pairwise.to_csv(output_path.parent / "wilcoxon_pairwise_tests.csv", index=False)
+    score_values.to_csv(output_path.parent / "composite_scores_by_repetition.csv", index=False)
+    global_tests.to_csv(output_path.parent / "friedman_tests.csv", index=False)
+    pair_tests.to_csv(output_path.parent / "wilcoxon_pairwise_tests.csv", index=False)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", default="results/model_results.json", help="JSON de resultados")
-    parser.add_argument("--output", default="reports/model_performance_report.md", help="Markdown de saída")
+    parser.add_argument("--input", default="results/model_results.json")
+    parser.add_argument("--output", default="reports/model_performance_report.md")
     args = parser.parse_args()
-    input_path = Path(args.input)
-    output_path = Path(args.output)
-    results = load_results(input_path)
-    create_report(results, input_path, output_path)
-    print(f"Relatório salvo em: {output_path}")
-    print(f"Figuras salvas em: {output_path.parent / 'figures'}")
-    print(f"Tabelas estatísticas salvas em: {output_path.parent}")
+    create_report(load(Path(args.input)), Path(args.input), Path(args.output))
+    print(f"Relatório salvo em: {args.output}")
 
 
 if __name__ == "__main__":
