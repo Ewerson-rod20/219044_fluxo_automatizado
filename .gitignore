@@ -9,3 +9,6 @@ __pycache__/
 
 # Arquivos locais de execução
 .env
+
+# PDFs gerados apenas para envio por e-mail
+*.pdf
