@@ -1,58 +1,52 @@
 # Relatório diário de triagem de datasets tabulares para arritmia cardíaca
 
-**Data da verificação:** 04/12/2026.  
+**Data da verificação:** 05/12/2026.  
 **Tema:** arritmia cardíaca, com foco em fibrilação atrial (FA).  
-**Critérios operacionais:** dados reais, tabulares, fora do UCI, DOI verificável, fonte oficial identificável, pelo menos 500 registros, menos de 20 variáveis e acesso/documentação suficientes. Para classificação, foram exigidos pelo menos 50 exemplos em cada classe quando essa informação estava disponível.
+**Critérios operacionais:** dados reais, tabulares, fora do UCI, DOI verificável, fonte oficial, pelo menos 500 registros, menos de 20 variáveis e pelo menos 50 exemplos por classe quando a tarefa for classificação.
 
 ## Resumo executivo
 
-Foram rechecadas fontes oficiais da Figshare, PhysioNet e Mendeley Data. O dataset selecionado permanece **10,000 RR Interval Data (9500 NAF & 500 PAF) from 24 h Holter recordings used for atrial fibrillation detection**, da Figshare. Ele é disponibilizado como CSV, tem 10.000 casos, classes explícitas NAF/PAF, DOI próprio, licença CC BY 4.0 e fonte oficial. Embora o download bruto seja grande, a tabela analítica usada pelo pipeline é compacta após a agregação de cada gravação em uma linha.
+A busca atualizou candidatos oficiais em Figshare e PhysioNet. O dataset selecionado permanece **10,000 RR Interval Data (9500 NAF & 500 PAF) from 24 h Holter recordings used for atrial fibrillation detection**, da Figshare. A fonte informa 10.000 casos, 9.500 NAF e 500 PAF, duas colunas originais, licença CC BY 4.0 e download público. A tabela analítica local agrega cada gravação em uma linha e contém 10 variáveis de entrada, evitando separar batimentos correlacionados entre partições.
 
-O dataset foi escolhido mesmo já tendo evidência publicada de uso em IA/ML, pois atende melhor aos critérios de tamanho, número de variáveis, rótulo e disponibilidade. A ausência de uso anterior não foi tratada como condição absoluta: a formulação correta é “não foi localizada evidência dentro das fontes e consultas realizadas”.
+O novo candidato **SKIMS-ECG** é promissor como tabela clínica compacta, mas não foi selecionado nesta execução porque sua página informa 20 atributos por registro incluindo o alvo, o que deixa 19 preditores e exige confirmação adicional da distribuição específica da classe “cardiac arrhythmia” e da documentação de uso em ML antes de substituir a base atual.
 
 ## Estratégia e fontes
 
-A busca e a verificação foram realizadas em 04/12/2026. Foram abertas as páginas oficiais dos candidatos e conferidos DOI, formato, escala, classes, acesso, licença e documentação. Foram priorizados candidatos com formato tabular ou com possibilidade clara de tabela analítica compacta. Waveforms, imagens ECG e bases cuja unidade principal não é tabular foram excluídos, mesmo quando tinham muitos registros.
+A verificação foi realizada em 05/12/2026. Foram abertas páginas oficiais de repositórios e conferidos DOI, formato, escala, classes, licença, acesso e documentação. Agregadores e snippets foram usados apenas como pistas. Waveforms e bases cuja unidade principal é sinal bruto foram mantidos como candidatos próximos, não como datasets tabulares elegíveis.
 
 ## Candidatos avaliados
 
-| Dataset | Formato e escala | DOI/fonte | Decisão |
-|---|---|---|---|
-| [10,000 RR Interval Data](https://figshare.com/articles/dataset/RR_Interval_Data_9500NAF_500PAF_/28000112) | CSV; 10.000 casos, 9.500 NAF e 500 PAF; duas colunas originais | [10.6084/m9.figshare.28000112.v2](https://doi.org/10.6084/m9.figshare.28000112.v2); Figshare; CC BY 4.0 | **Selecionado** |
-| [SHDB-AF: Japanese Holter ECG database](https://physionet.org/content/shdb-af/) | Principalmente waveforms WFDB; inclui `AdditionalData.csv`, 122 sujeitos; acesso público | [10.13026/n6yq-fq90](https://doi.org/10.13026/n6yq-fq90); PhysioNet | Candidato próximo; reprovado para este protocolo por ter waveform como conteúdo principal e menos de 500 sujeitos |
-| [Kingston ICU AF Dataset](https://physionet.org/content/kingston-icu-af/) | 596 ECGs WFDB, 4 leads, metadata CSV; 497 sinus e 99 AF/AFLT | [10.13026/47wc-qk15](https://doi.org/10.13026/47wc-qk15); PhysioNet | Candidato próximo; reprovado por ser população ICU, acesso restrito e waveform como unidade principal |
-| [Heterogeneous Dataset of Arrhythmia](https://data.mendeley.com/datasets/mmhw3vhf6w/2) | 416 indivíduos, sinais de 10 s em MAT e variáveis demográficas; seis classes | [10.17632/mmhw3vhf6w.2](https://doi.org/10.17632/mmhw3vhf6w.2); Mendeley Data | Reprovado: menos de 500 registros e conteúdo principal em sinais MAT, não tabela compacta |
-| [Atrial fibrillation patient characteristics](https://figshare.com/articles/dataset/_Atrial_fibrillation_patient_characteristics_/171014) | Tabela suplementar de características clínicas; tamanho do arquivo exibido como 0 kB e contagem total de registros não confirmada na página | [10.1371/journal.pone.0054728.t001](https://doi.org/10.1371/journal.pone.0054728.t001); Figshare/PLOS | Candidato próximo; não confirmado como ≥500 registros |
-| [ECG Arrhythmia Dataset for Cardiovascular Disease Detection](https://figshare.com/articles/dataset/ECG_Arrhythmia_Dataset_for_Cardiovascular_Disease_Detection/32249334) | 123.998 arquivos PNG, aproximadamente 967,55 MB | [10.25946/32249334](https://doi.org/10.25946/32249334); Figshare | Reprovado: imagens, não tabular; download grande |
-| [Atrial Fibrillation annotations of ECG from MIMIC III matched subset](https://figshare.com/articles/dataset/Atrial_Fibrillation_annotations_of_electrocardiogram_from_MIMIC_III_matched_subset/12149091) | CSV de anotações associado a waveforms MIMIC-III; arquivo público pequeno | [10.6084/m9.figshare.12149091](https://doi.org/10.6084/m9.figshare.12149091); Figshare/PhysioNet | Reprovado: camada de anotações dependente de waveform e população ICU |
+| Dataset | Problema real | Formato tabular | Registros | Variáveis | DOI verificado | Não sintético | Já usado em IA? | Disponibilidade | Prontidão para ML | Recomendação |
+|---|---|---:|---:|---:|---|---|---|---|---|---|
+| [10,000 RR Interval Data](https://figshare.com/articles/dataset/RR_Interval_Data_9500NAF_500PAF_/28000112) | Detecção de PAF em Holter | CSV original; tabela derivada por gravação | 10.000 | 10 entradas na tabela derivada | [10.6084/m9.figshare.28000112.v2](https://doi.org/10.6084/m9.figshare.28000112.v2) | Sim | Sim, artigo associado | Alta para uso analítico local | Alta/Média | **Selecionado** |
+| [SKIMS-ECG](https://figshare.com/articles/dataset/_b_i_SKIMS-ECG_i_b_b_A_Clinically_Validated_ECG_Feature_Dataset_for_Multi-Class_Cardiovascular_Disease_Detection_b_/30940976) | Classificação de doenças cardiovasculares, incluindo arritmia | Dois CSVs; features ECG e clínicas | 24.894 | 19 preditores mais 1 alvo, conforme descrição | [10.6084/m9.figshare.30940976](https://doi.org/10.6084/m9.figshare.30940976) | Sim | A página declara aplicações em ML/XAI, mas evidência bibliográfica específica não foi aprofundada nesta execução | Alta; CC BY 4.0 | Média/Alta, pendente de inspeção das classes e missingness | Candidato para estudo futuro |
+| [Kingston ICU AF Dataset](https://physionet.org/content/kingston-icu-af/) | Detecção de FA/AFLT em UCI | Waveforms WFDB e metadata CSV | 596 ECGs | Metadata com 3 colunas; sinais com 4 leads | [10.13026/47wc-qk15](https://doi.org/10.13026/47wc-qk15) | Sim | Sim, benchmark publicado | Média; requer cadastro e DUA | Média | Reprovado: UCI, acesso restrito e waveform como conteúdo principal |
+| [SHDB-AF](https://physionet.org/content/shdb-af/) | FA em Holter | Principalmente WFDB; CSV auxiliar | 122 sujeitos | Não confirmado como tabela analítica compacta | [10.13026/n6yq-fq90](https://doi.org/10.13026/n6yq-fq90) | Sim | Há publicações computacionais verificáveis | Alta | Média | Reprovado: waveform como conteúdo principal e menos de 500 sujeitos |
+| [Heterogeneous Dataset of Arrhythmia](https://data.mendeley.com/datasets/mmhw3vhf6w/2) | Seis classes de arritmia | MAT com sinais e variáveis demográficas | 416 indivíduos | Não confirmado como tabela compacta | [10.17632/mmhw3vhf6w.2](https://doi.org/10.17632/mmhw3vhf6w.2) | Sim | Não foi localizada evidência suficiente nesta busca | Alta | Baixa/Média | Reprovado: menos de 500 registros e sinais MAT |
 
 ## Grupo 1 — Datasets já utilizados em IA ou aprendizado de máquina
 
-O dataset Figshare de intervalos RR possui evidência verificável de uso no artigo “Clinician-artificial intelligence collaboration: A win-win solution for efficiency and reliability in atrial fibrillation diagnosis”, DOI [10.1016/j.medj.2025.100668](https://doi.org/10.1016/j.medj.2025.100668). O SHDB-AF também apresenta publicações e citações recentes que aplicam métodos computacionais a ECG, mas não foi selecionado porque sua unidade principal é waveform.
+O dataset de intervalos RR foi utilizado no artigo “Clinician-artificial intelligence collaboration: A win-win solution for efficiency and reliability in atrial fibrillation diagnosis”, DOI [10.1016/j.medj.2025.100668](https://doi.org/10.1016/j.medj.2025.100668). O Kingston ICU AF também possui benchmark publicado para métodos feature-based, deep learning e foundation models. A página do SKIMS-ECG declara aplicações em machine learning, deep learning e explainable AI; essa declaração foi registrada como evidência de uso pretendido, mas não foi tratada como validação independente de resultados.
 
 ## Grupo 2 — Sem evidência localizada de uso em IA
 
-Para o dataset de características clínicas e o dataset heterogêneo do Mendeley, não foi localizada evidência suficiente, dentro das consultas realizadas em 04/12/2026, de aplicação direta em modelos de IA que alterasse sua classificação. Isso não significa que nunca tenham sido utilizados em IA; estudos não indexados ou que não citam o DOI podem não ter sido localizados.
+Para o Heterogeneous Dataset of Arrhythmia, não foi localizada evidência clara, dentro das fontes e consultas realizadas em 05/12/2026, de aplicação direta em modelos de IA. Isso não significa que nunca tenha sido usado em IA; estudos não indexados ou sem citação do DOI podem não ter sido localizados.
 
-## Dataset selecionado
+## Dataset selecionado e pipeline
 
-O dataset Figshare de intervalos RR possui duas colunas originais: `rr_interval`, intervalo entre picos R em milissegundos, e `label`, com `1` para FA, `0` para NAF e `-1` para ruído/artefato. Cada arquivo corresponde a uma gravação Holter de 24 horas. A página oficial informa 10.000 casos, 9.500 NAF e 500 PAF, e indica uso no artigo de Zhang et al., “Clinician-artificial intelligence collaboration: A win-win solution for efficiency and reliability in atrial fibrillation diagnosis”, DOI [10.1016/j.medj.2025.100668](https://doi.org/10.1016/j.medj.2025.100668).
+O dataset Figshare original contém `rr_interval` e `label`, com `1` para FA, `0` para NAF e `-1` para ruído/artefato. Cada arquivo representa uma gravação Holter. A preparação local calcula estatísticas de cada gravação e produz 10.000 linhas com 10 variáveis de entrada e o alvo `label`.
 
-Para evitar leakage, o pipeline agrega cada gravação em uma única linha com estatísticas RR e mantém a divisão no nível do Holter. A tabela derivada contém 10.000 linhas e 10 variáveis de entrada, além do alvo `label`. Ela atende ao mínimo de 500 registros e à exigência de pelo menos 50 exemplos por classe.
-
-A disponibilidade foi classificada como **Alta para uso analítico local**: o registro, o download e a licença CC BY 4.0 são públicos. A prontidão para ML é **Média**, devido ao ruído, desbalanceamento, dependência temporal, necessidade de agregação e validade externa limitada.
+O pipeline original usa 5-fold estratificado e cinco sementes. O pipeline avançado adiciona tuning restrito ao treinamento com 3-fold interno, MCC, CatBoost, LightGBM, HistGradientBoosting, importância por permutação, análise de sensibilidade e custo computacional. O TabPFN é verificado sem login interativo; no ambiente atual, permanece pendente de autorização única e pesos locais.
 
 ## Limitações
 
-A busca não é uma revisão sistemática exaustiva. Estudos não indexados, preprints ou páginas em outros idiomas podem não ter sido localizados. “Sem evidência localizada de uso em IA” não significa que nunca houve uso. O critério de 500 registros melhora a comparabilidade, mas não elimina diferenças de população, prevalência, qualidade de rótulos ou unidade de observação. O download bruto do dataset selecionado não foi anexado nem versionado.
+A busca não é uma revisão sistemática exaustiva. O dataset selecionado é desbalanceado, possui possível ruído e não tem validação externa neste protocolo. O download bruto tem aproximadamente 833 MB e não foi anexado nem versionado. A tabela derivada local não deve ser redistribuída sem verificar licença, privacidade e condições do artigo associado.
 
 ## Referências
 
 1. [Figshare — 10,000 RR Interval Data, registro 28000112, versão 2](https://figshare.com/articles/dataset/RR_Interval_Data_9500NAF_500PAF_/28000112).
 2. [Zhang et al. — Clinician-artificial intelligence collaboration, DOI 10.1016/j.medj.2025.100668](https://doi.org/10.1016/j.medj.2025.100668).
-3. [PhysioNet — SHDB-AF, DOI 10.13026/n6yq-fq90](https://physionet.org/content/shdb-af/).
+3. [Figshare — SKIMS-ECG, DOI 10.6084/m9.figshare.30940976](https://figshare.com/articles/dataset/_b_i_SKIMS-ECG_i_b_b_A_Clinically_Validated_ECG_Feature_Dataset_for_Multi-Class_Cardiovascular_Disease_Detection_b_/30940976).
 4. [PhysioNet — Kingston ICU AF Dataset, DOI 10.13026/47wc-qk15](https://physionet.org/content/kingston-icu-af/).
-5. [Mendeley Data — Heterogeneous Dataset of Arrhythmia, DOI 10.17632/mmhw3vhf6w.2](https://data.mendeley.com/datasets/mmhw3vhf6w/2).
-6. [Figshare — ECG Arrhythmia Dataset for Cardiovascular Disease Detection, DOI 10.25946/32249334](https://figshare.com/articles/dataset/ECG_Arrhythmia_Dataset_for_Cardiovascular_Disease_Detection/32249334).
-7. [Figshare — Atrial Fibrillation annotations of ECG from MIMIC III](https://figshare.com/articles/dataset/Atrial_Fibrillation_annotations_of_electrocardiogram_from_MIMIC_III_matched_subset/12149091).
-8. [Figshare/PLOS — Atrial fibrillation patient characteristics, DOI 10.1371/journal.pone.0054728.t001](https://doi.org/10.1371/journal.pone.0054728.t001).
+5. [PhysioNet — SHDB-AF, DOI 10.13026/n6yq-fq90](https://physionet.org/content/shdb-af/).
+6. [Mendeley Data — Heterogeneous Dataset of Arrhythmia, DOI 10.17632/mmhw3vhf6w.2](https://data.mendeley.com/datasets/mmhw3vhf6w/2).
