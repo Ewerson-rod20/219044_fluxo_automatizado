@@ -111,7 +111,7 @@ A origem clínica, a instituição de coleta e a população do estudo podem lim
 
 ## 8. Reprodutibilidade
 
-O preparador é `prepare_rr_dataset.py`; o leitor é `src/read_data.py`; a avaliação é `run_models.py`; e este documento é gerado por `generate_report.py`. O JSON completo está em `results/model_results.json`. Ambiente: Python `3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]`, NumPy `2.5.4`, scikit-learn `1.9.1`. Resultados produzidos em `2026-12-06T11:04:52.539548+00:00`.
+O preparador é `prepare_rr_dataset.py`; o leitor é `src/read_data.py`; a avaliação é `run_models.py`; e este documento é gerado por `generate_report.py`. O JSON completo está em `results/model_results.json`. Ambiente: Python `3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]`, NumPy `2.5.4`, scikit-learn `1.9.1`. Resultados produzidos em `2026-12-07T11:03:37.989597+00:00`.
 
 ## Referências
 
@@ -119,4 +119,4 @@ O preparador é `prepare_rr_dataset.py`; o leitor é `src/read_data.py`; a avali
 2. [Zhang et al. (2025), Clinician-artificial intelligence collaboration](https://doi.org/10.1016/j.medj.2025.100668).
 3. [Registro/API do dataset](https://api.figshare.com/v2/articles/28000112).
 
-*Relatório gerado em 2026-12-06T11:04:56.756712+00:00.*
+*Relatório gerado em 2026-12-07T11:03:42.428932+00:00.*
