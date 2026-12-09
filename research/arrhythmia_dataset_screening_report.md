@@ -1,6 +1,6 @@
 # Relatório diário de triagem de datasets tabulares para arritmia cardíaca
 
-**Data da verificação:** 08/12/2026.  
+**Data da verificação:** 09/12/2026.  
 **Tema:** arritmia cardíaca, com foco em fibrilação atrial (FA).  
 **Critérios operacionais:** dados reais, tabulares, fora do UCI, DOI verificável, fonte oficial, pelo menos 500 registros, menos de 20 variáveis preditoras e pelo menos 50 exemplos por classe quando a tarefa for classificação.
 
@@ -14,7 +14,7 @@ O **Kingston ICU AF** foi mantido como candidato próximo, mas reprovado para o 
 
 ## Estratégia e fontes
 
-A verificação foi realizada em 08/12/2026. Foram consultadas fontes oficiais da Figshare e PhysioNet, conferindo DOI, formato, escala, classes, licença, acesso e documentação. Agregadores e snippets foram usados apenas como pistas. Waveforms e bases cuja unidade principal é sinal bruto foram mantidos como candidatos próximos, não como datasets tabulares elegíveis.
+A verificação foi realizada em 09/12/2026. Foram consultadas fontes oficiais da Figshare e PhysioNet, conferindo DOI, formato, escala, classes, licença, acesso e documentação. Agregadores e snippets foram usados apenas como pistas. Waveforms e bases cuja unidade principal é sinal bruto foram mantidos como candidatos próximos, não como datasets tabulares elegíveis.
 
 ## Candidatos avaliados
 
@@ -32,7 +32,7 @@ O dataset de intervalos RR foi utilizado no artigo “Clinician-artificial intel
 
 ## Grupo 2 — Sem evidência localizada de uso em IA
 
-Para o Heterogeneous Dataset of Arrhythmia, não foi localizada evidência clara, dentro das fontes e consultas realizadas em 08/12/2026, de aplicação direta em modelos de IA. Isso não significa que nunca tenha sido usado em IA; estudos não indexados ou sem citação do DOI podem não ter sido localizados.
+Para o Heterogeneous Dataset of Arrhythmia, não foi localizada evidência clara, dentro das fontes e consultas realizadas em 09/12/2026, de aplicação direta em modelos de IA. Isso não significa que nunca tenha sido usado em IA; estudos não indexados ou sem citação do DOI podem não ter sido localizados.
 
 ## Dataset selecionado e pipeline
 
