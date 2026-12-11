@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at_utc": "2026-12-10T11:16:36.721347+00:00",
+    "generated_at_utc": "2026-12-11T11:13:14.369896+00:00",
     "script": "run_advanced.py",
     "dataset_name": "10,000 RR Interval Data (9500 NAF & 500 PAF)",
     "data_path": "data/data.csv",
@@ -70,8 +70,8 @@
             "roc_auc": 0.9635684210526315,
             "average_precision": 0.7048551277576687
           },
-          "elapsed_seconds": 2.5088318699999945,
-          "peak_memory_mb": 2.064314842224121
+          "elapsed_seconds": 2.8691365939994284,
+          "peak_memory_mb": 2.0626420974731445
         },
         "random_forest_tuned": {
           "status": "completed",
@@ -88,8 +88,8 @@
             "roc_auc": 0.9529657894736842,
             "average_precision": 0.7098285847731467
           },
-          "elapsed_seconds": 12.544998040000792,
-          "peak_memory_mb": 25.120756149291992
+          "elapsed_seconds": 12.937085227000352,
+          "peak_memory_mb": 25.114506721496582
         },
         "hist_gradient_boosting_tuned": {
           "status": "completed",
@@ -107,8 +107,8 @@
             "roc_auc": 0.9581157894736841,
             "average_precision": 0.7531179153250877
           },
-          "elapsed_seconds": 3.155457059001492,
-          "peak_memory_mb": 2.317263603210449
+          "elapsed_seconds": 3.1633748570020543,
+          "peak_memory_mb": 2.311840057373047
         },
         "svc_tuned": {
           "status": "completed",
@@ -125,8 +125,8 @@
             "roc_auc": 0.9721473684210526,
             "average_precision": 0.7665769859256725
           },
-          "elapsed_seconds": 8.507723713002633,
-          "peak_memory_mb": 1.9199724197387695
+          "elapsed_seconds": 8.783314334999886,
+          "peak_memory_mb": 1.9195537567138672
         },
         "catboost_tuned": {
           "status": "completed",
@@ -143,8 +143,8 @@
             "roc_auc": 0.9613052631578947,
             "average_precision": 0.7676769240418015
           },
-          "elapsed_seconds": 2.293057680999482,
-          "peak_memory_mb": 1.8830432891845703
+          "elapsed_seconds": 2.290801446997648,
+          "peak_memory_mb": 1.882756233215332
         },
         "lightgbm_tuned": {
           "status": "completed",
@@ -161,8 +161,8 @@
             "roc_auc": 0.959021052631579,
             "average_precision": 0.7856257783636394
           },
-          "elapsed_seconds": 18.528009732999635,
-          "peak_memory_mb": 2.129796028137207
+          "elapsed_seconds": 25.21669096400001,
+          "peak_memory_mb": 2.130246162414551
         },
         "tabpfn": {
           "status": "pending_authorization",
@@ -192,8 +192,8 @@
             "roc_auc": 0.9558157894736842,
             "average_precision": 0.6919634392989179
           },
-          "elapsed_seconds": 2.239865796000231,
-          "peak_memory_mb": 1.9226922988891602
+          "elapsed_seconds": 2.510701732000598,
+          "peak_memory_mb": 1.9231939315795898
         },
         "random_forest_tuned": {
           "status": "completed",
@@ -210,8 +210,8 @@
             "roc_auc": 0.9560157894736843,
             "average_precision": 0.7023720919199757
           },
-          "elapsed_seconds": 13.67973564500062,
-          "peak_memory_mb": 19.7260684967041
+          "elapsed_seconds": 14.18377205300203,
+          "peak_memory_mb": 19.698325157165527
         },
         "hist_gradient_boosting_tuned": {
           "status": "completed",
@@ -229,8 +229,8 @@
             "roc_auc": 0.9647210526315789,
             "average_precision": 0.7540198148822087
           },
-          "elapsed_seconds": 2.92125151199798,
-          "peak_memory_mb": 2.1598644256591797
+          "elapsed_seconds": 2.9069458000012673,
+          "peak_memory_mb": 2.1595821380615234
         },
         "svc_tuned": {
           "status": "completed",
@@ -247,8 +247,8 @@
             "roc_auc": 0.9713263157894737,
             "average_precision": 0.7602069671338509
           },
-          "elapsed_seconds": 8.988959810001688,
-          "peak_memory_mb": 1.9182424545288086
+          "elapsed_seconds": 9.496947716997965,
+          "peak_memory_mb": 1.916935920715332
         },
         "catboost_tuned": {
           "status": "completed",
@@ -265,8 +265,8 @@
             "roc_auc": 0.9596842105263158,
             "average_precision": 0.7693794001133671
           },
-          "elapsed_seconds": 2.2442032779981673,
-          "peak_memory_mb": 1.9015312194824219
+          "elapsed_seconds": 2.3178976380004315,
+          "peak_memory_mb": 1.9030475616455078
         },
         "lightgbm_tuned": {
           "status": "completed",
@@ -283,8 +283,8 @@
             "roc_auc": 0.9538684210526316,
             "average_precision": 0.7632721046652203
           },
-          "elapsed_seconds": 18.100524688001315,
-          "peak_memory_mb": 2.084256172180176
+          "elapsed_seconds": 19.472810238999955,
+          "peak_memory_mb": 2.0859832763671875
         },
         "tabpfn": {
           "status": "pending_authorization",
@@ -314,8 +314,8 @@
             "roc_auc": 0.9487421052631579,
             "average_precision": 0.6816886096637557
           },
-          "elapsed_seconds": 1.0340452659984294,
-          "peak_memory_mb": 1.896773338317871
+          "elapsed_seconds": 1.329517311998643,
+          "peak_memory_mb": 1.8968677520751953
         },
         "random_forest_tuned": {
           "status": "completed",
@@ -332,8 +332,8 @@
             "roc_auc": 0.9496894736842106,
             "average_precision": 0.6584316605013406
           },
-          "elapsed_seconds": 13.15343351699994,
-          "peak_memory_mb": 19.059722900390625
+          "elapsed_seconds": 14.126161600001069,
+          "peak_memory_mb": 19.06536102294922
         },
         "hist_gradient_boosting_tuned": {
           "status": "completed",
@@ -351,8 +351,8 @@
             "roc_auc": 0.9546894736842104,
             "average_precision": 0.7068622644772714
           },
-          "elapsed_seconds": 3.198141229000612,
-          "peak_memory_mb": 2.2163047790527344
+          "elapsed_seconds": 3.3761649610023596,
+          "peak_memory_mb": 2.212662696838379
         },
         "svc_tuned": {
           "status": "completed",
@@ -369,8 +369,8 @@
             "roc_auc": 0.9651473684210525,
             "average_precision": 0.728084774945143
           },
-          "elapsed_seconds": 9.187835673998052,
-          "peak_memory_mb": 1.9177570343017578
+          "elapsed_seconds": 9.486616698002763,
+          "peak_memory_mb": 1.919051170349121
         },
         "catboost_tuned": {
           "status": "completed",
@@ -387,8 +387,8 @@
             "roc_auc": 0.9540684210526316,
             "average_precision": 0.7243904360567412
           },
-          "elapsed_seconds": 2.347663256998203,
-          "peak_memory_mb": 1.9037647247314453
+          "elapsed_seconds": 2.3954307759995572,
+          "peak_memory_mb": 1.9033441543579102
         },
         "lightgbm_tuned": {
           "status": "completed",
@@ -405,8 +405,8 @@
             "roc_auc": 0.9451736842105263,
             "average_precision": 0.7300607482339138
           },
-          "elapsed_seconds": 15.987729819000378,
-          "peak_memory_mb": 2.083024024963379
+          "elapsed_seconds": 9.098524812998221,
+          "peak_memory_mb": 2.0814380645751953
         },
         "tabpfn": {
           "status": "pending_authorization",
@@ -436,8 +436,8 @@
             "roc_auc": 0.9420263157894737,
             "average_precision": 0.7386918281988981
           },
-          "elapsed_seconds": 1.0645360039998195,
-          "peak_memory_mb": 1.895512580871582
+          "elapsed_seconds": 1.0999037829969893,
+          "peak_memory_mb": 1.8964643478393555
         },
         "random_forest_tuned": {
           "status": "completed",
@@ -454,8 +454,8 @@
             "roc_auc": 0.9555315789473684,
             "average_precision": 0.7067717767961287
           },
-          "elapsed_seconds": 13.041787107998971,
-          "peak_memory_mb": 19.571167945861816
+          "elapsed_seconds": 13.595337382001162,
+          "peak_memory_mb": 19.563576698303223
         },
         "hist_gradient_boosting_tuned": {
           "status": "completed",
@@ -473,8 +473,8 @@
             "roc_auc": 0.953757894736842,
             "average_precision": 0.7737783101516768
           },
-          "elapsed_seconds": 2.8031923519993143,
-          "peak_memory_mb": 2.1604843139648438
+          "elapsed_seconds": 2.9311581879992445,
+          "peak_memory_mb": 2.1614456176757812
         },
         "svc_tuned": {
           "status": "completed",
@@ -491,8 +491,8 @@
             "roc_auc": 0.9664105263157894,
             "average_precision": 0.7992760305910381
           },
-          "elapsed_seconds": 8.488250411999616,
-          "peak_memory_mb": 1.9162588119506836
+          "elapsed_seconds": 8.90140222699847,
+          "peak_memory_mb": 1.9170188903808594
         },
         "catboost_tuned": {
           "status": "completed",
@@ -509,8 +509,8 @@
             "roc_auc": 0.9471842105263156,
             "average_precision": 0.7434381028848166
           },
-          "elapsed_seconds": 2.0601484479993815,
-          "peak_memory_mb": 1.9027719497680664
+          "elapsed_seconds": 2.090106364001258,
+          "peak_memory_mb": 1.9031877517700195
         },
         "lightgbm_tuned": {
           "status": "completed",
@@ -527,8 +527,8 @@
             "roc_auc": 0.9480157894736841,
             "average_precision": 0.7659705404371493
           },
-          "elapsed_seconds": 7.609707168001478,
-          "peak_memory_mb": 2.0824737548828125
+          "elapsed_seconds": 8.420497195998905,
+          "peak_memory_mb": 2.08304500579834
         },
         "tabpfn": {
           "status": "pending_authorization",
@@ -558,8 +558,8 @@
             "roc_auc": 0.9727157894736842,
             "average_precision": 0.7386526186342853
           },
-          "elapsed_seconds": 1.0355669769996894,
-          "peak_memory_mb": 1.8953008651733398
+          "elapsed_seconds": 1.0578248629972222,
+          "peak_memory_mb": 1.8975543975830078
         },
         "random_forest_tuned": {
           "status": "completed",
@@ -576,8 +576,8 @@
             "roc_auc": 0.9531947368421054,
             "average_precision": 0.709748492612229
           },
-          "elapsed_seconds": 12.945382851998147,
-          "peak_memory_mb": 19.447497367858887
+          "elapsed_seconds": 13.19460122700184,
+          "peak_memory_mb": 19.454065322875977
         },
         "hist_gradient_boosting_tuned": {
           "status": "completed",
@@ -595,8 +595,8 @@
             "roc_auc": 0.9658315789473685,
             "average_precision": 0.7617805991403517
           },
-          "elapsed_seconds": 2.7665889370000514,
-          "peak_memory_mb": 2.1565656661987305
+          "elapsed_seconds": 2.8115848599991295,
+          "peak_memory_mb": 2.1598892211914062
         },
         "svc_tuned": {
           "status": "completed",
@@ -613,8 +613,8 @@
             "roc_auc": 0.9764368421052632,
             "average_precision": 0.7801417209328217
           },
-          "elapsed_seconds": 8.606007376998605,
-          "peak_memory_mb": 1.9161996841430664
+          "elapsed_seconds": 9.146207031000813,
+          "peak_memory_mb": 1.9168739318847656
         },
         "catboost_tuned": {
           "status": "completed",
@@ -631,8 +631,8 @@
             "roc_auc": 0.9615473684210526,
             "average_precision": 0.7501958298020064
           },
-          "elapsed_seconds": 2.175116310998419,
-          "peak_memory_mb": 1.9030027389526367
+          "elapsed_seconds": 2.2203525669974624,
+          "peak_memory_mb": 1.9021587371826172
         },
         "lightgbm_tuned": {
           "status": "completed",
@@ -649,8 +649,8 @@
             "roc_auc": 0.9710421052631578,
             "average_precision": 0.7733298816511426
           },
-          "elapsed_seconds": 7.230313350002689,
-          "peak_memory_mb": 2.0826330184936523
+          "elapsed_seconds": 10.907827868002641,
+          "peak_memory_mb": 2.0823850631713867
         },
         "tabpfn": {
           "status": "pending_authorization",
@@ -675,8 +675,8 @@
       "mcc": 0.5252700299867225,
       "roc_auc": 0.9635684210526315,
       "average_precision": 0.7048551277576687,
-      "elapsed_seconds": 2.5088318699999945,
-      "peak_memory_mb": 2.064314842224121
+      "elapsed_seconds": 2.8691365939994284,
+      "peak_memory_mb": 2.0626420974731445
     },
     {
       "seed": 101,
@@ -688,8 +688,8 @@
       "mcc": 0.6354167703786777,
       "roc_auc": 0.9529657894736842,
       "average_precision": 0.7098285847731467,
-      "elapsed_seconds": 12.544998040000792,
-      "peak_memory_mb": 25.120756149291992
+      "elapsed_seconds": 12.937085227000352,
+      "peak_memory_mb": 25.114506721496582
     },
     {
       "seed": 101,
@@ -701,8 +701,8 @@
       "mcc": 0.6547617077376583,
       "roc_auc": 0.9581157894736841,
       "average_precision": 0.7531179153250877,
-      "elapsed_seconds": 3.155457059001492,
-      "peak_memory_mb": 2.317263603210449
+      "elapsed_seconds": 3.1633748570020543,
+      "peak_memory_mb": 2.311840057373047
     },
     {
       "seed": 101,
@@ -714,8 +714,8 @@
       "mcc": 0.6100396354646574,
       "roc_auc": 0.9721473684210526,
       "average_precision": 0.7665769859256725,
-      "elapsed_seconds": 8.507723713002633,
-      "peak_memory_mb": 1.9199724197387695
+      "elapsed_seconds": 8.783314334999886,
+      "peak_memory_mb": 1.9195537567138672
     },
     {
       "seed": 101,
@@ -727,8 +727,8 @@
       "mcc": 0.6231608189752552,
       "roc_auc": 0.9613052631578947,
       "average_precision": 0.7676769240418015,
-      "elapsed_seconds": 2.293057680999482,
-      "peak_memory_mb": 1.8830432891845703
+      "elapsed_seconds": 2.290801446997648,
+      "peak_memory_mb": 1.882756233215332
     },
     {
       "seed": 101,
@@ -740,8 +740,8 @@
       "mcc": 0.6692998532623508,
       "roc_auc": 0.959021052631579,
       "average_precision": 0.7856257783636394,
-      "elapsed_seconds": 18.528009732999635,
-      "peak_memory_mb": 2.129796028137207
+      "elapsed_seconds": 25.21669096400001,
+      "peak_memory_mb": 2.130246162414551
     },
     {
       "seed": 202,
@@ -753,8 +753,8 @@
       "mcc": 0.49296233457584115,
       "roc_auc": 0.9558157894736842,
       "average_precision": 0.6919634392989179,
-      "elapsed_seconds": 2.239865796000231,
-      "peak_memory_mb": 1.9226922988891602
+      "elapsed_seconds": 2.510701732000598,
+      "peak_memory_mb": 1.9231939315795898
     },
     {
       "seed": 202,
@@ -766,8 +766,8 @@
       "mcc": 0.6211613866719157,
       "roc_auc": 0.9560157894736843,
       "average_precision": 0.7023720919199757,
-      "elapsed_seconds": 13.67973564500062,
-      "peak_memory_mb": 19.7260684967041
+      "elapsed_seconds": 14.18377205300203,
+      "peak_memory_mb": 19.698325157165527
     },
     {
       "seed": 202,
@@ -779,8 +779,8 @@
       "mcc": 0.7064238244499801,
       "roc_auc": 0.9647210526315789,
       "average_precision": 0.7540198148822087,
-      "elapsed_seconds": 2.92125151199798,
-      "peak_memory_mb": 2.1598644256591797
+      "elapsed_seconds": 2.9069458000012673,
+      "peak_memory_mb": 2.1595821380615234
     },
     {
       "seed": 202,
@@ -792,8 +792,8 @@
       "mcc": 0.5734190084746026,
       "roc_auc": 0.9713263157894737,
       "average_precision": 0.7602069671338509,
-      "elapsed_seconds": 8.988959810001688,
-      "peak_memory_mb": 1.9182424545288086
+      "elapsed_seconds": 9.496947716997965,
+      "peak_memory_mb": 1.916935920715332
     },
     {
       "seed": 202,
@@ -805,8 +805,8 @@
       "mcc": 0.6058616254366623,
       "roc_auc": 0.9596842105263158,
       "average_precision": 0.7693794001133671,
-      "elapsed_seconds": 2.2442032779981673,
-      "peak_memory_mb": 1.9015312194824219
+      "elapsed_seconds": 2.3178976380004315,
+      "peak_memory_mb": 1.9030475616455078
     },
     {
       "seed": 202,
@@ -818,8 +818,8 @@
       "mcc": 0.6466435541765342,
       "roc_auc": 0.9538684210526316,
       "average_precision": 0.7632721046652203,
-      "elapsed_seconds": 18.100524688001315,
-      "peak_memory_mb": 2.084256172180176
+      "elapsed_seconds": 19.472810238999955,
+      "peak_memory_mb": 2.0859832763671875
     },
     {
       "seed": 303,
@@ -831,8 +831,8 @@
       "mcc": 0.5058150132793982,
       "roc_auc": 0.9487421052631579,
       "average_precision": 0.6816886096637557,
-      "elapsed_seconds": 1.0340452659984294,
-      "peak_memory_mb": 1.896773338317871
+      "elapsed_seconds": 1.329517311998643,
+      "peak_memory_mb": 1.8968677520751953
     },
     {
       "seed": 303,
@@ -844,8 +844,8 @@
       "mcc": 0.5892688480560355,
       "roc_auc": 0.9496894736842106,
       "average_precision": 0.6584316605013406,
-      "elapsed_seconds": 13.15343351699994,
-      "peak_memory_mb": 19.059722900390625
+      "elapsed_seconds": 14.126161600001069,
+      "peak_memory_mb": 19.06536102294922
     },
     {
       "seed": 303,
@@ -857,8 +857,8 @@
       "mcc": 0.6502844956974925,
       "roc_auc": 0.9546894736842104,
       "average_precision": 0.7068622644772714,
-      "elapsed_seconds": 3.198141229000612,
-      "peak_memory_mb": 2.2163047790527344
+      "elapsed_seconds": 3.3761649610023596,
+      "peak_memory_mb": 2.212662696838379
     },
     {
       "seed": 303,
@@ -870,8 +870,8 @@
       "mcc": 0.574584823694487,
       "roc_auc": 0.9651473684210525,
       "average_precision": 0.728084774945143,
-      "elapsed_seconds": 9.187835673998052,
-      "peak_memory_mb": 1.9177570343017578
+      "elapsed_seconds": 9.486616698002763,
+      "peak_memory_mb": 1.919051170349121
     },
     {
       "seed": 303,
@@ -883,8 +883,8 @@
       "mcc": 0.6402195111013874,
       "roc_auc": 0.9540684210526316,
       "average_precision": 0.7243904360567412,
-      "elapsed_seconds": 2.347663256998203,
-      "peak_memory_mb": 1.9037647247314453
+      "elapsed_seconds": 2.3954307759995572,
+      "peak_memory_mb": 1.9033441543579102
     },
     {
       "seed": 303,
@@ -896,8 +896,8 @@
       "mcc": 0.6627364947129052,
       "roc_auc": 0.9451736842105263,
       "average_precision": 0.7300607482339138,
-      "elapsed_seconds": 15.987729819000378,
-      "peak_memory_mb": 2.083024024963379
+      "elapsed_seconds": 9.098524812998221,
+      "peak_memory_mb": 2.0814380645751953
     },
     {
       "seed": 404,
@@ -909,8 +909,8 @@
       "mcc": 0.4913969217958711,
       "roc_auc": 0.9420263157894737,
       "average_precision": 0.7386918281988981,
-      "elapsed_seconds": 1.0645360039998195,
-      "peak_memory_mb": 1.895512580871582
+      "elapsed_seconds": 1.0999037829969893,
+      "peak_memory_mb": 1.8964643478393555
     },
     {
       "seed": 404,
@@ -922,8 +922,8 @@
       "mcc": 0.5768810956766224,
       "roc_auc": 0.9555315789473684,
       "average_precision": 0.7067717767961287,
-      "elapsed_seconds": 13.041787107998971,
-      "peak_memory_mb": 19.571167945861816
+      "elapsed_seconds": 13.595337382001162,
+      "peak_memory_mb": 19.563576698303223
     },
     {
       "seed": 404,
@@ -935,8 +935,8 @@
       "mcc": 0.6840212488635201,
       "roc_auc": 0.953757894736842,
       "average_precision": 0.7737783101516768,
-      "elapsed_seconds": 2.8031923519993143,
-      "peak_memory_mb": 2.1604843139648438
+      "elapsed_seconds": 2.9311581879992445,
+      "peak_memory_mb": 2.1614456176757812
     },
     {
       "seed": 404,
@@ -948,8 +948,8 @@
       "mcc": 0.5795185780305283,
       "roc_auc": 0.9664105263157894,
       "average_precision": 0.7992760305910381,
-      "elapsed_seconds": 8.488250411999616,
-      "peak_memory_mb": 1.9162588119506836
+      "elapsed_seconds": 8.90140222699847,
+      "peak_memory_mb": 1.9170188903808594
     },
     {
       "seed": 404,
@@ -961,8 +961,8 @@
       "mcc": 0.5809038735640967,
       "roc_auc": 0.9471842105263156,
       "average_precision": 0.7434381028848166,
-      "elapsed_seconds": 2.0601484479993815,
-      "peak_memory_mb": 1.9027719497680664
+      "elapsed_seconds": 2.090106364001258,
+      "peak_memory_mb": 1.9031877517700195
     },
     {
       "seed": 404,
@@ -974,8 +974,8 @@
       "mcc": 0.6399283447543025,
       "roc_auc": 0.9480157894736841,
       "average_precision": 0.7659705404371493,
-      "elapsed_seconds": 7.609707168001478,
-      "peak_memory_mb": 2.0824737548828125
+      "elapsed_seconds": 8.420497195998905,
+      "peak_memory_mb": 2.08304500579834
     },
     {
       "seed": 505,
@@ -987,8 +987,8 @@
       "mcc": 0.5127188286851188,
       "roc_auc": 0.9727157894736842,
       "average_precision": 0.7386526186342853,
-      "elapsed_seconds": 1.0355669769996894,
-      "peak_memory_mb": 1.8953008651733398
+      "elapsed_seconds": 1.0578248629972222,
+      "peak_memory_mb": 1.8975543975830078
     },
     {
       "seed": 505,
@@ -1000,8 +1000,8 @@
       "mcc": 0.5827147830754603,
       "roc_auc": 0.9531947368421054,
       "average_precision": 0.709748492612229,
-      "elapsed_seconds": 12.945382851998147,
-      "peak_memory_mb": 19.447497367858887
+      "elapsed_seconds": 13.19460122700184,
+      "peak_memory_mb": 19.454065322875977
     },
     {
       "seed": 505,
@@ -1013,8 +1013,8 @@
       "mcc": 0.7024902789798189,
       "roc_auc": 0.9658315789473685,
       "average_precision": 0.7617805991403517,
-      "elapsed_seconds": 2.7665889370000514,
-      "peak_memory_mb": 2.1565656661987305
+      "elapsed_seconds": 2.8115848599991295,
+      "peak_memory_mb": 2.1598892211914062
     },
     {
       "seed": 505,
@@ -1026,8 +1026,8 @@
       "mcc": 0.5734190084746026,
       "roc_auc": 0.9764368421052632,
       "average_precision": 0.7801417209328217,
-      "elapsed_seconds": 8.606007376998605,
-      "peak_memory_mb": 1.9161996841430664
+      "elapsed_seconds": 9.146207031000813,
+      "peak_memory_mb": 1.9168739318847656
     },
     {
       "seed": 505,
@@ -1039,8 +1039,8 @@
       "mcc": 0.5736708796787426,
       "roc_auc": 0.9615473684210526,
       "average_precision": 0.7501958298020064,
-      "elapsed_seconds": 2.175116310998419,
-      "peak_memory_mb": 1.9030027389526367
+      "elapsed_seconds": 2.2203525669974624,
+      "peak_memory_mb": 1.9021587371826172
     },
     {
       "seed": 505,
@@ -1052,8 +1052,8 @@
       "mcc": 0.6692998532623508,
       "roc_auc": 0.9710421052631578,
       "average_precision": 0.7733298816511426,
-      "elapsed_seconds": 7.230313350002689,
-      "peak_memory_mb": 2.0826330184936523
+      "elapsed_seconds": 10.907827868002641,
+      "peak_memory_mb": 2.0823850631713867
     }
   ],
   "permutation_importance": [
@@ -1145,7 +1145,7 @@
       "seed": 101,
       "model": "random_forest_tuned",
       "feature": "rr_min_ms",
-      "importance_mean": 0.08463248347117491,
+      "importance_mean": 0.0846324834711749,
       "importance_std": 0.03154867001988924
     },
     {
@@ -1160,21 +1160,21 @@
       "model": "random_forest_tuned",
       "feature": "rr_median_ms",
       "importance_mean": 0.05677208144234769,
-      "importance_std": 0.014380521428478097
+      "importance_std": 0.014380521428478085
     },
     {
       "seed": 101,
       "model": "random_forest_tuned",
       "feature": "rr_q75_ms",
-      "importance_mean": 0.052069925358571426,
-      "importance_std": 0.016579814475872087
+      "importance_mean": 0.052069925358571446,
+      "importance_std": 0.016579814475872107
     },
     {
       "seed": 101,
       "model": "random_forest_tuned",
       "feature": "rr_max_ms",
       "importance_mean": 0.27647535227604264,
-      "importance_std": 0.02964502438001602
+      "importance_std": 0.02964502438001603
     },
     {
       "seed": 101,
@@ -1187,8 +1187,8 @@
       "seed": 101,
       "model": "random_forest_tuned",
       "feature": "valid_fraction",
-      "importance_mean": 0.001131041056681137,
-      "importance_std": 0.008691649609302082
+      "importance_mean": 0.001131041056681148,
+      "importance_std": 0.008691649609302084
     },
     {
       "seed": 101,
@@ -1999,8 +1999,8 @@
       "seed": 303,
       "model": "random_forest_tuned",
       "feature": "rr_median_ms",
-      "importance_mean": 0.04604873269331818,
-      "importance_std": 0.010653085889081105
+      "importance_mean": 0.046048732693318196,
+      "importance_std": 0.01065308588908112
     },
     {
       "seed": 303,
@@ -2034,8 +2034,8 @@
       "seed": 303,
       "model": "random_forest_tuned",
       "feature": "noise_fraction",
-      "importance_mean": 0.00027321776925960385,
-      "importance_std": 0.006389619136822122
+      "importance_mean": 0.00027321776925959274,
+      "importance_std": 0.006389619136822118
     },
     {
       "seed": 303,

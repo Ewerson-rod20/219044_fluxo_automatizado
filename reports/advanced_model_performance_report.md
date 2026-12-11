@@ -1,6 +1,6 @@
 # Relatório avançado de modelagem — fibrilação atrial
 
-**Gerado em:** 2026-12-10T11:16:39.661737+00:00  
+**Gerado em:** 2026-12-11T11:13:19.713775+00:00  
 **Dataset:** 10,000 RR Interval Data (9500 NAF & 500 PAF)  
 **Objetivo:** complementar o protocolo original com avaliação rigorosa para o projeto final da disciplina.
 
@@ -16,12 +16,12 @@ Foram avaliados Regressão Logística, Random Forest, HistGradientBoosting e SVC
 
 | Modelo                       |   balanced_accuracy_mean |   balanced_accuracy_std |   f1_mean |   f1_std |   mcc_mean |   mcc_std |   roc_auc_mean |   roc_auc_std |   average_precision_mean |   average_precision_std |   elapsed_seconds_mean |   elapsed_seconds_std |   peak_memory_mb_mean |   peak_memory_mb_std |
 |:-----------------------------|-------------------------:|------------------------:|----------:|---------:|-----------:|----------:|---------------:|--------------:|-------------------------:|------------------------:|-----------------------:|----------------------:|----------------------:|---------------------:|
-| catboost_tuned               |                   0.8815 |                  0.0189 |    0.6087 |   0.0314 |     0.6048 |    0.0280 |         0.9568 |        0.0061 |                   0.7510 |                  0.0186 |                 2.2240 |                0.1115 |                1.8988 |               0.0089 |
-| hist_gradient_boosting_tuned |                   0.7775 |                  0.0095 |    0.6765 |   0.0226 |     0.6796 |    0.0262 |         0.9594 |        0.0056 |                   0.7499 |                  0.0255 |                 2.9689 |                0.1988 |                2.2021 |               0.0690 |
-| lightgbm_tuned               |                   0.8473 |                  0.0041 |    0.6744 |   0.0132 |     0.6576 |    0.0135 |         0.9554 |        0.0102 |                   0.7637 |                  0.0207 |                13.4913 |                5.6267 |                2.0924 |               0.0209 |
-| logistic_tuned               |                   0.9007 |                  0.0108 |    0.4773 |   0.0149 |     0.5056 |    0.0141 |         0.9566 |        0.0121 |                   0.7112 |                  0.0264 |                 1.5766 |                0.7346 |                1.9349 |               0.0733 |
-| random_forest_tuned          |                   0.8094 |                  0.0266 |    0.6177 |   0.0200 |     0.6011 |    0.0257 |         0.9535 |        0.0025 |                   0.6974 |                  0.0220 |                13.0731 |                0.4095 |               20.5850 |               2.5475 |
-| svc_tuned                    |                   0.9082 |                  0.0091 |    0.5702 |   0.0165 |     0.5822 |    0.0158 |         0.9703 |        0.0046 |                   0.7669 |                  0.0263 |                 8.7558 |                0.3149 |                1.9177 |               0.0016 |
+| catboost_tuned               |                   0.8815 |                  0.0189 |    0.6087 |   0.0314 |     0.6048 |    0.0280 |         0.9568 |        0.0061 |                   0.7510 |                  0.0186 |                 2.2629 |                0.1151 |                1.8989 |               0.0090 |
+| hist_gradient_boosting_tuned |                   0.7775 |                  0.0095 |    0.6765 |   0.0226 |     0.6796 |    0.0262 |         0.9594 |        0.0056 |                   0.7499 |                  0.0255 |                 3.0378 |                0.2291 |                2.2011 |               0.0659 |
+| lightgbm_tuned               |                   0.8473 |                  0.0041 |    0.6744 |   0.0132 |     0.6576 |    0.0135 |         0.9554 |        0.0102 |                   0.7637 |                  0.0207 |                14.6233 |                7.3916 |                2.0926 |               0.0211 |
+| logistic_tuned               |                   0.9007 |                  0.0108 |    0.4773 |   0.0149 |     0.5056 |    0.0141 |         0.9566 |        0.0121 |                   0.7112 |                  0.0264 |                 1.7734 |                0.8525 |                1.9353 |               0.0721 |
+| random_forest_tuned          |                   0.8094 |                  0.0266 |    0.6177 |   0.0200 |     0.6011 |    0.0257 |         0.9535 |        0.0025 |                   0.6974 |                  0.0220 |                13.6074 |                0.5525 |               20.5792 |               2.5463 |
+| svc_tuned                    |                   0.9082 |                  0.0091 |    0.5702 |   0.0165 |     0.5822 |    0.0158 |         0.9703 |        0.0046 |                   0.7669 |                  0.0263 |                 9.1629 |                0.3275 |                1.9179 |               0.0013 |
 
 ## Foundation model tabular
 
@@ -89,4 +89,4 @@ A base permanece fortemente desbalanceada e derivada de gravações Holter. A ag
 - Sensibilidade: `reports/sensitivity_analysis.csv`.
 - Dataset: [Figshare, DOI 10.6084/m9.figshare.28000112.v2](https://doi.org/10.6084/m9.figshare.28000112.v2).
 
-*Relatório gerado automaticamente em 2026-12-10T11:16:39.661755+00:00.*
+*Relatório gerado automaticamente em 2026-12-11T11:13:19.713793+00:00.*
